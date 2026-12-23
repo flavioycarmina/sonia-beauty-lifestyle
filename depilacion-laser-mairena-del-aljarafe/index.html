@@ -430,10 +430,16 @@
    window.gtag=gtag;gtag('js',new Date());gtag('config',MEASUREMENT);
    const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+MEASUREMENT;document.head.appendChild(s);
    document.addEventListener('click',function(e){const a=e.target.closest('a[href]');if(!a)return;
-     const href=a.href||'';let label='';
-     if(href.includes('wa.me')||href.includes('whatsapp.com'))label='whatsapp_click';
-     else if(href.startsWith('tel:'))label='phone_click';
-     if(label&&window.gtag)gtag('event',label,{link_url:href,link_text:(a.innerText||'').trim().slice(0,100)});
+     const href=a.href||'';let label='',treatment='';
+     if(href.includes('wa.me')||href.includes('whatsapp.com')){
+       let detail=href+' '+window.location.pathname;
+       try{detail=decodeURIComponent(detail)}catch(err){}
+       detail=detail.toLowerCase();
+       if(detail.includes('depilación láser')||detail.includes('depilacion-laser')){label='clic_whatsapp_laser';treatment='depilacion_laser'}
+       else if(detail.includes('presoterapia')){label='clic_whatsapp_presoterapia';treatment='presoterapia'}
+       else{label='clic_whatsapp_general';treatment='general'}
+     } else if(href.startsWith('tel:'))label='phone_click';
+     if(label&&window.gtag)gtag('event',label,{treatment,link_url:href,link_text:(a.innerText||'').trim().slice(0,100),page_path:window.location.pathname,page_title:document.title});
    });
  }
  function setChoice(choice){try{localStorage.setItem(KEY,choice)}catch(e){}banner.hidden=true;if(choice==='accepted')loadAnalytics()}
